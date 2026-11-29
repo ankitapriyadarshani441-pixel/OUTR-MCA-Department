@@ -7,21 +7,21 @@ const bcrypt = require("bcrypt");
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// MySQL database connection
-const DB_CONFIG = {
+const db_CONFIG = {
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    port: 4000,
+    port: Number(process.env.DB_PORT) || 4000,
     database: "department_db",
     waitForConnections: true,
     connectionLimit: 5,
     queueLimit: 0,
     ssl: {
-        minVersion: "TLSv1.2"
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true
     }
 };
-   
+
 
 const pool = mysql.createPool(DB_CONFIG);
 
