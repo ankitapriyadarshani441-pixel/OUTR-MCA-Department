@@ -22,7 +22,6 @@ const db_CONFIG = {
     }
 };
 
-
 const pool = mysql.createPool(db_CONFIG);
 
 app.use(express.urlencoded({ extended: true }));
@@ -30,7 +29,7 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 
-// Store login sessions in MySQL
+// SESSION STORE
 const sessionStore = new MySQLStore({
     createDatabaseTable: true
 }, pool);
@@ -49,7 +48,8 @@ app.use(session({
     }
 }));
 
-// Create database tables and initial data
+
+// DATABASE INITIALIZATION
 async function initializeDatabase() {
 
     await pool.query(`
@@ -72,7 +72,8 @@ async function initializeDatabase() {
         )
     `);
 
-    // Create admin account
+    // CREATE DEFAULT ADMIN
+
     const [admins] = await pool.execute(
         "SELECT id FROM users WHERE email = ?",
         ["admin@outr.ac.in"]
@@ -88,7 +89,8 @@ async function initializeDatabase() {
         );
     }
 
-    // Insert default notices
+    // DEFAULT NOTICES
+
     const [noticeCount] = await pool.query(
         "SELECT COUNT(*) AS total FROM notices"
     );
@@ -123,7 +125,8 @@ async function initializeDatabase() {
     console.log("MySQL database connected and tables are ready.");
 }
 
-// Escape user-provided text
+
+// ESCAPE HTML
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, c => ({
         "&": "&amp;",
@@ -134,11 +137,19 @@ function escapeHTML(value) {
     })[c]);
 }
 
+
 // CSS
 const style = `
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f5f7fa;color:#333;line-height:1.6}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f7fa;
+    color:#333;
+    line-height:1.6
+}
+
 a{text-decoration:none}
 
 header{
@@ -151,17 +162,51 @@ header{
     gap:15px
 }
 
-.logo{display:flex;align-items:center;gap:15px}
-.logo img{width:80px;height:80px;object-fit:contain}
-.logo h2{font-size:21px;color:#123456;margin:5px}
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px
+}
+
+.logo img{
+    width:80px;
+    height:80px;
+    object-fit:contain
+}
+
+.logo h2{
+    font-size:21px;
+    color:#123456;
+    margin:5px
+}
+
 .logo p{font-size:16px;margin:5px}
 
 .auth{display:flex;gap:10px}
-.auth a{padding:9px 18px;border-radius:4px;font-weight:bold}
-.register{background:#164675;color:white}
 
-nav{background:#164675;padding:13px;text-align:center}
-nav a{color:white;margin:0 13px;font-size:14px}
+.auth a{
+    padding:9px 18px;
+    border-radius:4px;
+    font-weight:bold
+}
+
+.register{
+    background:#164675;
+    color:white
+}
+
+nav{
+    background:#164675;
+    padding:13px;
+    text-align:center
+}
+
+nav a{
+    color:white;
+    margin:0 13px;
+    font-size:14px
+}
+
 nav a:hover{color:#ffdb8a}
 
 .ticker{
@@ -192,6 +237,7 @@ nav a:hover{color:#ffdb8a}
 
 .hero h1{font-size:32px;margin-bottom:12px}
 .hero p{font-size:17px}
+
 .hero a{
     display:inline-block;
     background:white;
@@ -201,8 +247,17 @@ nav a:hover{color:#ffdb8a}
     border-radius:4px
 }
 
-section{padding:45px 7%;text-align:center}
-.heading{font-size:25px;color:#164675;margin-bottom:20px}
+section{
+    padding:45px 7%;
+    text-align:center
+}
+
+.heading{
+    font-size:25px;
+    color:#164675;
+    margin-bottom:20px
+}
+
 .about{max-width:850px;margin:auto}
 
 .light{background:#eaf0f6}
@@ -280,7 +335,10 @@ footer{
     z-index:10
 }
 
-#preview img{max-width:90%;max-height:85%}
+#preview img{
+    max-width:90%;
+    max-height:85%
+}
 
 .formbox{
     background:white;
@@ -309,7 +367,11 @@ button{
 }
 
 button:hover{background:#0d3155}
-.formbox button{width:100%;margin-top:10px}
+
+.formbox button{
+    width:100%;
+    margin-top:10px
+}
 
 .dashboard{
     max-width:850px;
@@ -331,18 +393,34 @@ button:hover{background:#0d3155}
 }
 
 @media(max-width:700px){
-    header{justify-content:center;text-align:center}
+
+    header{
+        justify-content:center;
+        text-align:center
+    }
+
     .logo{flex-direction:column}
-    nav a{display:inline-block;margin:6px}
+
+    nav a{
+        display:inline-block;
+        margin:6px
+    }
+
     .hero h1{font-size:25px}
+
     section{padding:35px 5%}
+
     .facultyTable{font-size:12px}
-    .facultyTable th,.facultyTable td{padding:7px}
+
+    .facultyTable th,.facultyTable td{
+        padding:7px
+    }
 }
 </style>
 `;
 
-// Common HTML page
+
+// COMMON HTML PAGE
 function page(content) {
     return `<!DOCTYPE html>
     <html>
@@ -355,6 +433,7 @@ function page(content) {
     <body>${content}</body>
     </html>`;
 }
+
 
 // HOME PAGE
 const home = `
@@ -490,7 +569,7 @@ const home = `
 </footer>
 
 <script>
-// Random front image on each homepage opening/reload
+
 const images = [
     "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200",
     "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200",
@@ -511,20 +590,20 @@ sessionStorage.setItem("lastHeroImage", random);
 document.querySelector(".hero").style.backgroundImage =
     "linear-gradient(#092d50aa,#092d50aa),url('" + images[random] + "')";
 
-// Gallery image preview
 function show(img) {
     document.getElementById("largeImage").src = img.src;
     document.getElementById("preview").style.display = "flex";
 }
 
-// Load notices from MySQL
 async function loadNotices() {
     try {
         const response = await fetch("/notices");
+
         if (!response.ok) throw new Error("Notice request failed");
 
         const data = await response.json();
         const list = document.getElementById("noticeList");
+
         list.innerHTML = "";
 
         if (data.length === 0) {
@@ -536,6 +615,7 @@ async function loadNotices() {
             data.map(n => n.title + " - " + n.message).join(" | ");
 
         data.forEach(n => {
+
             const div = document.createElement("div");
             div.className = "notice";
 
@@ -556,93 +636,226 @@ async function loadNotices() {
 }
 
 loadNotices();
+
 </script>
 `;
 
-// REGISTRATION PAGE
+
+// STUDENT REGISTRATION PAGE
 const registerPage = `
 <div class="formbox">
     <h2 class="heading">Student Registration</h2>
 
     <form id="registerForm">
-        <input name="name" placeholder="Full Name" required>
-        <input name="email" type="email" placeholder="Email Address" required>
-        <input name="password" type="password"
+
+        <input name="name"
+        placeholder="Full Name" required>
+
+        <input name="email"
+        type="email"
+        placeholder="Email Address" required>
+
+        <input name="password"
+        type="password"
         placeholder="Password (minimum 6 characters)"
         minlength="6" required>
 
         <button type="submit">Register</button>
+
     </form>
 
     <p id="message"></p>
-    <p>Already registered? <a href="/login">Login here</a></p>
+
+    <p>Already registered?
+    <a href="/login/student">Login here</a></p>
+
     <p><a href="/">Back to Home</a></p>
 </div>
 
 <script>
-document.getElementById("registerForm").onsubmit = async function(e) {
+
+document.getElementById("registerForm").onsubmit =
+async function(e) {
+
     e.preventDefault();
 
     const data = Object.fromEntries(new FormData(this));
 
-    const response = await fetch("/register", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(data)
-    });
+    try {
 
-    const result = await response.json();
-    document.getElementById("message").textContent = result.message;
+        const response = await fetch("/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
 
-    if (response.ok) {
-        setTimeout(() => location.href = "/login", 1200);
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message;
+
+        if (response.ok) {
+            setTimeout(() => location.href = "/login/student", 1200);
+        }
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to connect to server.";
     }
 };
+
 </script>
 `;
 
-// LOGIN PAGE
-const loginPage = `
+
+// STUDENT LOGIN PAGE
+const studentLoginPage = `
 <div class="formbox">
+
     <h2 class="heading">Student Login</h2>
 
     <form id="loginForm">
-        <input name="email" type="email" placeholder="Email Address" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button type="submit">Login</button>
+
+        <input type="hidden" name="role" value="student">
+
+        <input name="email"
+        type="email"
+        placeholder="Student Email Address" required>
+
+        <input name="password"
+        type="password"
+        placeholder="Student Password" required>
+
+        <button type="submit">Student Login</button>
+
     </form>
 
     <p id="message"></p>
-    <p>New student? <a href="/register">Register here</a></p>
-    <p><a href="/">Back to Home</a></p>
+
+    <p>New student?
+    <a href="/register">Register here</a></p>
+
+    <p><a href="/login">Back to Login Options</a></p>
+
 </div>
 
 <script>
-document.getElementById("loginForm").onsubmit = async function(e) {
+
+document.getElementById("loginForm").onsubmit =
+async function(e) {
+
     e.preventDefault();
 
     const data = Object.fromEntries(new FormData(this));
 
-    const response = await fetch("/login", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(data)
-    });
+    try {
 
-    const result = await response.json();
-    document.getElementById("message").textContent = result.message;
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
 
-    if (response.ok) location.href = "/dashboard";
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message;
+
+        if (response.ok) {
+            location.href = "/dashboard";
+        }
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to connect to server.";
+    }
 };
+
 </script>
 `;
 
+
+// ADMIN LOGIN PAGE
+const adminLoginPage = `
+<div class="formbox">
+
+    <h2 class="heading">Admin Login</h2>
+
+    <form id="loginForm">
+
+        <input type="hidden" name="role" value="admin">
+
+        <input name="email"
+        type="email"
+        placeholder="Admin Email Address" required>
+
+        <input name="password"
+        type="password"
+        placeholder="Admin Password" required>
+
+        <button type="submit">Admin Login</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p><a href="/login">Back to Login Options</a></p>
+
+</div>
+
+<script>
+
+document.getElementById("loginForm").onsubmit =
+async function(e) {
+
+    e.preventDefault();
+
+    const data = Object.fromEntries(new FormData(this));
+
+    try {
+
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message;
+
+        if (response.ok) {
+            location.href = "/dashboard";
+        }
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to connect to server.";
+    }
+};
+
+</script>
+`;
+
+
 // HOME AND AUTH ROUTES
-app.get("/", (req, res) => res.send(page(home)));
-app.get("/register", (req, res) => res.send(page(registerPage)));
+
+app.get("/", (req, res) => {
+    res.send(page(home));
+});
+
+app.get("/register", (req, res) => {
+    res.send(page(registerPage));
+});
+
+
+// LOGIN CHOICE PAGE
 app.get("/login", (req, res) => {
+
     res.send(page(`
         <div class="formbox">
+
             <h2 class="heading">Choose Login Type</h2>
 
             <a href="/login/student">
@@ -655,17 +868,39 @@ app.get("/login", (req, res) => {
                 <button>Admin Login</button>
             </a>
 
+            <p style="margin-top:20px">
+                <a href="/register">New Student? Register Here</a>
+            </p>
+
             <p><a href="/">Back to Home</a></p>
+
         </div>
     `));
 });
 
-// REGISTER ROUTE - SAVE USER IN MYSQL
+
+// STUDENT LOGIN ROUTE
+app.get("/login/student", (req, res) => {
+    res.send(page(studentLoginPage));
+});
+
+
+// ADMIN LOGIN ROUTE
+app.get("/login/admin", (req, res) => {
+    res.send(page(adminLoginPage));
+});
+
+
+// REGISTER ROUTE - SAVE STUDENT IN MYSQL
+
 app.post("/register", async (req, res) => {
+
     try {
+
         const { name, email, password } = req.body;
 
         if (!name || !email || !password || password.length < 6) {
+
             return res.status(400).json({
                 message: "Please enter valid details and a password of at least 6 characters."
             });
@@ -680,6 +915,7 @@ app.post("/register", async (req, res) => {
         );
 
         if (existingUsers.length > 0) {
+
             return res.status(400).json({
                 message: "Email already registered."
             });
@@ -697,21 +933,35 @@ app.post("/register", async (req, res) => {
         });
 
     } catch (error) {
+
         console.error("Registration error:", error);
+
         res.status(500).json({
             message: "Registration failed."
         });
     }
 });
 
-// LOGIN ROUTE - CHECK USER IN MYSQL
-app.post("/login", async (req, res) => {
-    try {
-        const { email, password } = req.body;
 
-        if (!email || !password) {
+// LOGIN ROUTE - STUDENT AND ADMIN AUTHENTICATION
+
+app.post("/login", async (req, res) => {
+
+    try {
+
+        const { email, password, role } = req.body;
+
+        if (!email || !password || !role) {
+
             return res.status(400).json({
                 message: "Please enter your email and password."
+            });
+        }
+
+        if (!["student", "admin"].includes(role)) {
+
+            return res.status(400).json({
+                message: "Invalid account type."
             });
         }
 
@@ -724,11 +974,20 @@ app.post("/login", async (req, res) => {
 
         const user = rows[0];
 
-        if (!user || !await bcrypt.compare(password, user.password)) {
+        // CHECK EMAIL, PASSWORD AND ACCOUNT TYPE
+
+        if (
+            !user ||
+            user.role !== role ||
+            !await bcrypt.compare(password, user.password)
+        ) {
+
             return res.status(401).json({
-                message: "Invalid email or password."
+                message: "Invalid email, password or account type."
             });
         }
+
+        // SAVE SESSION
 
         req.session.user = {
             id: user.id,
@@ -737,88 +996,142 @@ app.post("/login", async (req, res) => {
             role: user.role
         };
 
-        res.json({
-            message: user.role === "admin"
-                ? "Admin login successful."
-                : "Login successful."
+        req.session.save(error => {
+
+            if (error) {
+
+                console.error("Session error:", error);
+
+                return res.status(500).json({
+                    message: "Unable to create login session."
+                });
+            }
+
+            res.json({
+                message: user.role === "admin"
+                    ? "Admin login successful."
+                    : "Student login successful."
+            });
+
         });
 
     } catch (error) {
+
         console.error("Login error:", error);
+
         res.status(500).json({
             message: "Login error."
         });
     }
 });
 
+
 // DASHBOARD
+
 app.get("/dashboard", (req, res) => {
+
     if (!req.session.user) {
         return res.redirect("/login");
     }
 
     const name = escapeHTML(req.session.user.name);
+
     const isAdmin = req.session.user.role === "admin";
 
     let adminSection = "";
 
     if (isAdmin) {
+
         adminSection = `
+
         <h3>Publish Department Notice</h3>
 
         <form id="noticeForm">
-            <input name="title" placeholder="Notice Title" required>
-            <textarea name="message" placeholder="Notice Details" required></textarea>
+
+            <input name="title"
+            placeholder="Notice Title" required>
+
+            <textarea name="message"
+            placeholder="Notice Details" required></textarea>
+
             <button type="submit">Publish Notice</button>
+
         </form>
 
         <p id="noticeMessage"></p>
 
         <script>
-        document.getElementById("noticeForm").onsubmit = async function(e) {
+
+        document.getElementById("noticeForm").onsubmit =
+        async function(e) {
+
             e.preventDefault();
 
             const data = Object.fromEntries(new FormData(this));
 
-            const response = await fetch("/notices", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(data)
-            });
+            try {
 
-            const result = await response.json();
+                const response = await fetch("/notices", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(data)
+                });
 
-            document.getElementById("noticeMessage").textContent =
-                result.message;
+                const result = await response.json();
 
-            if (response.ok) this.reset();
+                document.getElementById("noticeMessage").textContent =
+                    result.message;
+
+                if (response.ok) this.reset();
+
+            } catch (error) {
+
+                document.getElementById("noticeMessage").textContent =
+                    "Unable to publish notice.";
+            }
         };
-        </script>`;
+
+        </script>
+        `;
     }
 
     res.send(page(`
+
         <div class="dashboard">
+
             <h2>Welcome, ${name}</h2>
+
             <p>You are successfully logged in.</p>
 
             <h3>Department Dashboard</h3>
 
-            <p>${isAdmin ? "Administrator Account" : "Student Account"}</p>
+            <p>
+                ${isAdmin ? "Administrator Account" : "Student Account"}
+            </p>
 
             ${adminSection}
 
             <br>
 
-            <button onclick="fetch('/logout',{method:'POST'}).then(()=>location.href='/')">
+            <button onclick="
+                fetch('/logout',{method:'POST'})
+                .then(()=>location.href='/')
+            ">
                 Logout
             </button>
+
         </div>
+
     `));
 });
 
-// GET NOTICES FROM MYSQL
+
+// GET NOTICES
+
 app.get("/notices", async (req, res) => {
+
     try {
+
         const [rows] = await pool.query(
             "SELECT title, message, created_at FROM notices ORDER BY id DESC"
         );
@@ -826,24 +1139,34 @@ app.get("/notices", async (req, res) => {
         res.json(rows);
 
     } catch (error) {
+
         console.error("Get notices error:", error);
+
         res.status(500).json([]);
     }
 });
 
+
 // PUBLISH NOTICE - ADMIN ONLY
+
 app.post("/notices", async (req, res) => {
 
-    if (!req.session.user || req.session.user.role !== "admin") {
+    if (
+        !req.session.user ||
+        req.session.user.role !== "admin"
+    ) {
+
         return res.status(403).json({
             message: "Only administrators can publish notices."
         });
     }
 
     try {
+
         const { title, message } = req.body;
 
         if (!title || !message || !title.trim() || !message.trim()) {
+
             return res.status(400).json({
                 message: "Please fill in all fields."
             });
@@ -859,43 +1182,61 @@ app.post("/notices", async (req, res) => {
         });
 
     } catch (error) {
+
         console.error("Publish notice error:", error);
+
         res.status(500).json({
             message: "Unable to publish notice."
         });
     }
 });
 
+
 // LOGOUT
+
 app.post("/logout", (req, res) => {
 
     req.session.destroy(error => {
 
         if (error) {
+
             return res.status(500).json({
                 message: "Unable to logout."
             });
         }
 
         res.clearCookie("outr_mca_session");
-        res.json({ message: "Logged out successfully." });
+
+        res.json({
+            message: "Logged out successfully."
+        });
     });
 });
 
-// START SERVER ONLY AFTER DATABASE IS READY
+
+// START SERVER AFTER DATABASE IS READY
+
 async function startServer() {
 
     try {
+
         await initializeDatabase();
 
         app.listen(PORT, () => {
+
             console.log(
                 "OUTR MCA Website running at http://localhost:" + PORT
             );
+
         });
 
     } catch (error) {
-        console.error("Unable to start website:", error.message);
+
+        console.error(
+            "Unable to start website:",
+            error.message
+        );
+
         console.log(
             "Check that MySQL is running and DB_CONFIG has the correct password."
         );
