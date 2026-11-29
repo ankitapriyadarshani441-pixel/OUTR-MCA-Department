@@ -23,7 +23,7 @@ const db_CONFIG = {
 };
 
 
-const pool = mysql.createPool(DB_CONFIG);
+const pool = mysql.createPool(db_CONFIG);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -32,13 +32,8 @@ app.use(express.static(__dirname));
 
 // Store login sessions in MySQL
 const sessionStore = new MySQLStore({
-    ...db_CONFIG,
-    ssl: {
-        minVersion: "TLSv1.2",
-        rejectUnauthorized: true
-    },
     createDatabaseTable: true
-});
+}, pool);
 
 app.use(session({
     key: "outr_mca_session",
