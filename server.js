@@ -640,7 +640,25 @@ document.getElementById("loginForm").onsubmit = async function(e) {
 // HOME AND AUTH ROUTES
 app.get("/", (req, res) => res.send(page(home)));
 app.get("/register", (req, res) => res.send(page(registerPage)));
-app.get("/login", (req, res) => res.send(page(loginPage)));
+app.get("/login", (req, res) => {
+    res.send(page(`
+        <div class="formbox">
+            <h2 class="heading">Choose Login Type</h2>
+
+            <a href="/login/student">
+                <button>Student Login</button>
+            </a>
+
+            <br><br>
+
+            <a href="/login/admin">
+                <button>Admin Login</button>
+            </a>
+
+            <p><a href="/">Back to Home</a></p>
+        </div>
+    `));
+});
 
 // REGISTER ROUTE - SAVE USER IN MYSQL
 app.post("/register", async (req, res) => {
