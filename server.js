@@ -429,6 +429,7 @@ function page(content) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>OUTR MCA Department | Odisha University of Technology and Research</title>
+        <meta name="description" content="Explore the Master of Computer Applications (MCA) Department of Odisha University of Technology and Research (OUTR), Bhubaneswar. Find department information, faculty details, notices, academic updates and activities.">
         ${style}
     </head>
     <body>${content}</body>
