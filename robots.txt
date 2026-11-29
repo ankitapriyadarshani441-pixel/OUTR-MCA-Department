@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://outr-mca-department.onrender.com/sitemap.xml
