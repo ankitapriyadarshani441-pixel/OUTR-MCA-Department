@@ -32,7 +32,11 @@ app.use(express.static(__dirname));
 
 // Store login sessions in MySQL
 const sessionStore = new MySQLStore({
-    ...DB_CONFIG,
+    ...db_CONFIG,
+    ssl: {
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true
+    },
     createDatabaseTable: true
 });
 
