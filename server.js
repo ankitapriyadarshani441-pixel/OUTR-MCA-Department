@@ -425,6 +425,7 @@ function page(content) {
     return `<!DOCTYPE html>
     <html>
     <head>
+    <meta name="google-site-verification" content="x4PKAs34csi5kq2M0dIFMq6ADPDBA-FU2cQ41c6o4UY" />
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>OUTR MCA Department</title>
